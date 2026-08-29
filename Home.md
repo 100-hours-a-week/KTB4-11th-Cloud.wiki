@@ -2,12 +2,12 @@ Welcome to the KTB4-11th-Cloud wiki!
 
 # StockSpoon Wiki
 
-StockSpoon 프로젝트의 기획·설계·개발 문서를 관리합니다.
+KTB4-11th-Cloud의 StockSpoon 프로젝트 기획·설계·개발 문서를 관리합니다.
 
 ## 문서 목차
 
-### 1. 설계 - week 1
-- [[1단계.EC2 + Docker Compose 기반 초기 배포 설계]]
+### 1. 설계
+- [[week 1]]
 - [[페르소나]]
 - [[요구사항 정의서]]
 - [[기능 정의서]]
