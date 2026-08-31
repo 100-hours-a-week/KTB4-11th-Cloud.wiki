@@ -74,7 +74,7 @@ Private Subnet                R
     1. Public EC2에 둘 경우
         - Backend가 외부 증권사 API을 통해 실시간 시세를 지속적으로 받아와야 하는데, Internet Gateway를 통해 직접 외부와 통신 가능하므로 구조 단순, 추가 비용 없음
         - Public EC2에 Nginx를 두는 이유
-            - 외부 HTTPS :443 요청 처리 (보안)
+            - 외부 HTTPS :443 요청 처리 (전송 시 암호화)
             - `/api` 요청을 내부 Backend 포트로 Reverse Proxy하여 Backend의 `8080` 포트를 직접 외부에 노출하지 않음
         - 단점
             - EC2 자체가 Public IP를 가지므로 Private EC2보다 공격 표면이 넓음 → IP/api 경로로 백엔드 호출 가능
