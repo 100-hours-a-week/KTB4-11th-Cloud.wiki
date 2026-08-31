@@ -62,42 +62,177 @@ AI 작업 수/거래일 | 16개 × 2회 | 32개
 
 ## 2. 서버 구성 요소
 
-### 1. 서버 구성 - 초안
+### 1. AWS VS GCP
 
-```jsx
-사용자
-  ↓
-Route53
-  ↓
-Internet Gateway
-  ↓
-Public Subnet
-  ↓
-EC2
- ├─ Nginx
- ├─ Frontend
- └─ Backend
-      ├─ Redis
-      └─ 외부 증권사 API / WebSocket
-  ↓                  ↓
-Public Subnet       ↓
-  ↓                  ↓
-EC2                  ↓
- └─ AI               ↓
-  ↓                  ↓
-  
-[         RDS        ]
+<h1>1. MLOps</h1>
+
+기준 | AWS | GCP
+-- | -- | --
+MLOps 플랫폼 | SageMaker | Vertex AI
+파이프라인 | SageMaker Pipelines | Vertex AI Pipelines
+모델 레지스트리 | SageMaker Model Registry | Vertex AI Model Registry
+학습·배포·모니터링 | SageMaker 내부 서비스 중심 | Vertex AI 내부 통합
+데이터 분석 연계 | S3·Glue·EMR·Redshift 조합 | BigQuery 연계가 강함
+생성형 AI 연계 | Bedrock + SageMaker 조합 | Vertex AI 안에서 통합
+운영 방식 | 서비스 조합 성격이 강함 | 하나의 AI 플랫폼처럼 묶여 있음
+
+
+<h1>그렇다고 FE, BE도 GCP에 다 올려야하느냐?</h1>
+<!-- notionvc: 28394dbd-3be6-4bec-9d39-dfc1c6d2ef2b --># 1. MLOps
+
+| 기준 | AWS | GCP |
+| --- | --- | --- |
+| MLOps 플랫폼 | SageMaker | Vertex AI |
+| 파이프라인 | SageMaker Pipelines | Vertex AI Pipelines |
+| 모델 레지스트리 | SageMaker Model Registry | Vertex AI Model Registry |
+| 학습·배포·모니터링 | SageMaker 내부 서비스 중심 | Vertex AI 내부 통합 |
+| 데이터 분석 연계 | S3·Glue·EMR·Redshift 조합 | BigQuery 연계가 강함 |
+| 생성형 AI 연계 | Bedrock + SageMaker 조합 | Vertex AI 안에서 통합 |
+| 운영 방식 | 서비스 조합 성격이 강함 | 하나의 AI 플랫폼처럼 묶여 있음 |
+
+## AI 생태계 차이
+
+1. GCP Vertex AI
+
+다음 기능을 하나의 Vertex AI 생태계로 묶음
+
+```markdown
+BigQuery / Cloud Storage
+↓
+Vertex AI Training
+↓
+Vertex AI Pipelines
+↓
+Vertex AI Model Registry
+↓
+Vertex AI Endpoint
+↓
+Model Monitoring / Evaluation
 ```
 
-- Backend 를 Public Subnet에 배치한 이유
-    - 초기 외부 통신 비용 절감: 외부 증권사에 API로 주가 시세를 요청해야한다. private subnet에 배치하면 인터넷 통신을 위해 추가 구성 및 추가 비용 발생
-    - private subnet에 두지 않은 대신 보안 그룹에서는 백엔드 포트를 노출 시키지 않고,
-    - 대신 public subnet에 있으니, “/api/백엔드경로”로 호출 시 사용자가 호출 가능하다는 단점
-- Redis는 분리하지 않은 이유
-    - 여러 서버가 공유하는 구조가 아니고 Backend 내부 캐시 용도로만 사용, 아직 분리할 필요성을 느끼지 못함
-    - 다만, EC2 장애 시 함께 중단됨
-- ALB를 사용하지 않은 이유
-    - ALB는 트래픽 분산하는 역할, 분산할 서버가 없고 1대씩 존재하므로 사용하지 않음
+주요 기능:
+
+- **Vertex AI Pipelines**: 데이터 전처리, 학습, 평가, 배포 파이프라인
+- **Vertex AI Model Registry**: 모델 버전 관리와 배포 대상 관리
+- **Vertex AI Model Monitoring**: 예측 데이터의 drift 및 feature 이상 감지
+- **Vertex AI Experiments**: 실험 결과와 파라미터 추적
+- **Vertex ML Metadata**: 파이프라인 실행·모델·데이터 계보 관리
+- **Vertex AI Feature Store**: 학습·추론에 사용하는 Feature 저장·서빙
+- **Vertex AI Evaluation**: 생성형 AI 응답 품질 평가
+- **BigQuery ML 연계**: SQL로 학습한 모델을 Model Registry에 등록 가능
+
+그러나, AWS의 SageMaker는  저장·CI/CD·이벤트 처리는 AWS 서비스와 결합하는 경우가 많다.
+
+```markdown
+S3 / Glue / Data Wrangler
+        ↓
+SageMaker Training
+        ↓
+SageMaker Pipelines
+        ↓
+SageMaker Model Registry
+        ↓
+SageMaker Endpoint
+        ↓
+CloudWatch / Model Monitor / Clarify
+```
+
+- **SageMaker Pipelines**: 전처리, 학습, 평가, 등록, 배포 DAG
+- **SageMaker Model Registry**: 모델 버전·학습 지표·승인 상태·계보 관리
+- **SageMaker Projects**: CI/CD 기반 모델 빌드·학습·배포 자동화
+- **SageMaker Experiments**: 실험 파라미터와 결과 추적
+- **SageMaker Feature Store**: Feature 생성·저장·공유·서빙
+- **SageMaker Clarify**: 편향 분석·설명 가능성
+- **SageMaker Model Monitor**: 운영 중인 모델의 drift 및 품질 모니터링 → 감지하는 기능이 있지만 현재 공식 문서상 **신규 고객에게는 더 이상 개방되지 않고 기존 고객만 계속 사용할 수 있다**고 안내되어 있다. ([Model Monitor 변경사항](https://docs.aws.amazon.com/sagemaker/latest/dg/model-monitor-availability-change.html?utm_source=chatgpt.com))
+- **SageMaker Endpoints**: 실시간·비동기·배치 추론
+- **SageMaker Lineage**: 데이터·학습 작업·모델·엔드포인트 추적
+
+[SageMaker MLOps 공식 문서](https://docs.aws.amazon.com/sagemaker/latest/dg/mlops.html?utm_source=chatgpt.com)
+
+## 가장 큰 차이: 통합도
+
+### GCP
+
+Vertex AI 내부에서 다음 흐름이 자연스럽다.
+
+```
+BigQuery
+→ Vertex Pipelines
+→ Vertex Registry
+→ Vertex Endpoint
+→ Vertex Monitoring
+```
+
+특히 데이터 분석을 BigQuery 중심으로 하고, Gemini·Vertex AI를 함께 사용할 때 통합성이 좋다.
+
+### AWS
+
+다음처럼 서비스 조합이 일반적이다.
+
+```
+S3
+→ Glue
+→ SageMaker Pipelines
+→ Model Registry
+→ Endpoint
+→ CloudWatch
+→ CodePipeline
+```
+
+기능은 충분하지만, AWS 서비스별 권한·이벤트·IAM·네트워크 연결을 직접 설계해야 하는 부분이 더 많다.
+
+### 핵심
+
+### GCP
+
+Vertex AI 안에서 다음 기능을 연결하기 쉽다.
+
+- Gemini·오픈 모델 호출
+- 프롬프트 관리
+- 모델 평가
+- 응답 품질 평가
+- 임베딩
+- RAG
+- 모델 튜닝
+- 모델 모니터링
+- Model Garden
+
+[Vertex AI 생성형 AI 평가](https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/evaluate-models)
+
+### AWS
+
+AWS는 다음처럼 나뉜다.
+
+- Bedrock: LLM 호출·Agents·Knowledge Bases·Guardrails·평가
+- SageMaker: 자체 모델 학습·튜닝·배포·관리
+- S3·Glue·Step Functions·CloudWatch: 데이터와 운영 자동화
+
+# 2. Gemini 튜닝 지원
+
+## 1. Gemini를 튜닝할 경우
+
+### GCP Vertex AI
+
+Gemini 모델에 대해 공식적으로 **Supervised Fine-tuning**을 제공한다.
+
+- 학습 데이터 업로드
+- 튜닝 작업 실행
+- 튜닝 모델 버전 관리
+- 평가
+- Endpoint 배포
+- 이후 API 호출
+
+| 튜닝 방식 | GCP | AWS |
+| --- | --- | --- |
+| 프롬프트 튜닝 | 가능 | 가능 |
+| Gemini Supervised Fine-tuning | 공식 지원 | Bedrock에서는 불가 |
+| Claude Fine-tuning | Vertex AI에서 지원 모델 한정 | Bedrock에서 지원 |
+| Llama/Gemma 튜닝 | 가능 | Bedrock·SageMaker에서 가능 |
+| Reinforcement Fine-tuning | 일부 지원 | Bedrock에서 지원 |
+| 직접 GPU 학습 | Compute Engine·GKE·Vertex Training | EC2·EKS·SageMaker Training |
+| 모델 평가·배포 | Vertex AI 통합 | SageMaker·Bedrock 조합 |
+
+# 그렇다고 FE, BE도 GCP에 다 올려야하느냐?
 
 ### 2. 서버 구성 - 논의중
 
