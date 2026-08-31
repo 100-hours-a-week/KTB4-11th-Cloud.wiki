@@ -22,7 +22,7 @@ EC2
       ├─ Redis
       └─ 외부 증권사 API / WebSocket
   ↓                  ↓
-Private Subnet       ↓
+Public Subnet       ↓
   ↓                  ↓
 EC2                  ↓
  └─ AI               ↓
@@ -41,7 +41,7 @@ EC2                  ↓
 - ALB를 사용하지 않은 이유
     - ALB는 트래픽 분산하는 역할, 분산할 서버가 없고 1대씩 존재하므로 사용하지 않음
 
-### 2. 서버 구성 - 확정안
+### 2. 서버 구성 - 논의중
 
 ```jsx
                     사용자
@@ -59,7 +59,7 @@ EC2                  ↓
                               │
                               │
                               ▼
-Private Subnet                R
+Public Subnet                R
 └─ AI EC2 ──────────────────→ D
                               S
 ```
