@@ -62,6 +62,62 @@ AI 작업 수/거래일 | 16개 × 2회 | 32개
 
 ## 2. 서버 구성 요소
 
+<h1>어떤 CSP를 선택할 것인가</h1>
+
+구분 | AWS (Amazon) | Azure (Microsoft) | GCP (Google)
+-- | -- | -- | --
+핵심 강점 | 시장 점유율 1위, 가장 방대하고 성숙한 서비스 생태계 | MS 소프트웨어(Windows, SQL Server) 및 엔터프라이즈 환경과의 강력한 연동 | 데이터 분석(BigQuery), AI/머신러닝, 쿠버네티스 원천 기술 기반의 컨테이너 환경
+추천 대상 | 범용적인 서비스 구축, 대규모 트래픽 처리, 스타트업부터 대기업까지 | 기존에 Windows 서버나 MS Office 365, Active Directory를 많이 쓰는 기업 | 데이터 인프라 구축, AI/ML 모델 학습 및 대형 데이터 분석이 중심인 기업
+AI 플랫폼 | Bedrock (Anthropic, Meta 등 다중 모델 지원) | Azure OpenAI (GPT-4o, DALL-E 등 OpenAI 독점 제휴) | Vertex AI (Gemini 기반 생태계)
+
+
+<p>++ NCP까지</p>
+<ul>
+<li>
+<p>일단 GCP는 서비스 규모가 클수록, 오래 사용할 수록 가격이 낮아지는 체제</p>
+</li>
+<li>
+<p>AI 플랫폼은 Gemini 기반 생태계 ← Gemini를 안쓸 경우 생기는 불이익이 있나?</p>
+</li>
+<li>
+<p>Azure - MS 소프트웨어 연동과 강점이 있음.</p>
+<p><a href="https://www.quora.com/What-are-the-drawbacks-of-Microsoft-Azure">https://www.quora.com/What-are-the-drawbacks-of-Microsoft-Azure</a> <a href="https://www.knowledgehut.com/blog/cloud-computing/microsoft-azure-advantages-and-disadvantages">https://www.knowledgehut.com/blog/cloud-computing/microsoft-azure-advantages-and-disadvantages</a></p>
+<ul>
+<li>복잡한 가격 구조 : 복잡한 가격 모델, 다양한 요소가 비용에 영향을 미치는 구조로, 기업이 비용을 정확하게 예측하기 어렵다고 함.
+<ul>
+<li>데이터 송출, 디스크 I/O 또는 지역 간 트래픽을 정확하게 모델링하지 않으면 예상치 못한 요금이 발생할 수 있습니다.</li>
+</ul>
+</li>
+<li>모니터링하고 관리하는데 전용 도구와 지식이 별도로 필요</li>
+<li>그러나 강력한 보안 제공</li>
+<li>학습 곡선이 가파름 → 지속적인 교육과 플랫폼별 전문 지식이 필요
+<ul>
+<li>추가 학습 시간이 필요</li>
+</ul>
+</li>
+</ul>
+</li>
+<li>
+<p><strong>GCP</strong></p>
+<ul>
+<li>AI/ 데이터 분석 위주면 적합하다고 하긴함 ← 우리 서비스 특성상 AWS보다 더 큰 장점이 발생하지 않을까</li>
+<li>AWS 보다 제공하는 서비스 수가 적음 → 그러나 핵심 기능은 거의 대응되는 것으로 알고 있음.</li>
+<li>AI/데이터분석/컨테이너 편의성 : GCP 강점 → 이것도 Vertex AI(Gemini)를 중심으로 파이프라인을 구성할 계획이라면 이득임
+<ul>
+<li>근데 우리 구성엔 Vertex AI가 고려되지 않음 그리고 그러면 LLM 사용이 한정적이어짐.</li>
+</ul>
+</li>
+<li>AWS에 비해 특정 서드파티 솔루션이나 국내 레퍼런스가 부족할 수 있음
+<ul>
+<li>국내 점유율 10%라고함.</li>
+</ul>
+</li>
+<li>일단 빠르게 배포해야하는 스타트업 특성상 GCP를 안쓸 이유가 있다기 보다 굳이 익숙한 AWS를 버리고 쓸만큼 GCP가 제공하는 AI지원이 큰가를 생각해봐야함</li>
+</ul>
+</li>
+</ul>
+<!-- notionvc: 3b19132b-39ab-412a-819b-1818731f1e73 -->
+
 ### 1. AWS VS GCP
 
 <h1>1. MLOps</h1>
