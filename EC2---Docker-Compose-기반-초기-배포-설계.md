@@ -71,7 +71,6 @@ AI 작업 수/거래일 | 16개 × 2회 | 32개
 AI 플랫폼 | Bedrock (Anthropic, Meta 등 다중 모델 지원) | Azure OpenAI (GPT-4o, DALL-E 등 OpenAI 독점 제휴) | Vertex AI (Gemini 기반 생태계)
 
 
-<p>++ NCP까지</p>
 <ul>
 <li>
 <p>일단 GCP는 서비스 규모가 클수록, 오래 사용할 수록 가격이 낮아지는 체제</p>
