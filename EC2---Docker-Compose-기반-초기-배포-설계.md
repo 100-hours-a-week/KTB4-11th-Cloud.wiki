@@ -277,6 +277,7 @@ Gemini 모델에 대해 공식적으로 **Supervised Fine-tuning**을 제공한�
 - Endpoint 배포
 - 이후 API 호출
 
+
 | 튜닝 방식 | GCP | AWS |
 | --- | --- | --- |
 | 프롬프트 튜닝 | 가능 | 가능 |
@@ -291,45 +292,4 @@ Gemini 모델에 대해 공식적으로 **Supervised Fine-tuning**을 제공한�
 
 ### 2. 서버 구성 - 논의중
 
-```jsx
-                    사용자
-                      │
-                ┌─────┴─────┐
-                │           │
-                ▼           ▼
-           CloudFront    /api 요청
-                │           │
-                ▼           ▼
-               S3       Public EC2
-              React      ├─ Nginx
-                         ├─ Backend (외부 증권사 API / WS 호출)
-                         └─ Redis
-                              │
-                              │
-                              ▼
-Public Subnet                R
-└─ AI EC2 ──────────────────→ D
-                              S
-```
-
-- 이 구조를 고려하게 된 이유는 첫번째 구조에서 “대신 public subnet에 있으니, “/api/백엔드경로”로 호출 시 사용자가 호출 가능하다는 단점”이 존재하였기 때문입니다.’
-    - React는 정적 파일 기반이므로 Backend EC2에서 함께 제공하기보다 S3 + CloudFront로 분리하는 구조를 고려해보았습니다.
-    - 장점
-        - Frontend와 Backend의 배포 파이프라인을 독립적으로 구성 가능하다
-        - 초기 목표 사용자는 약 1,500명이며, CloudFront Free 플랜은 월 100GB 데이터 전송, 100만 요청을 포함하므로 초기 비용 부담이 좀 덜어질 것으로 예상 (그치만 실제로 얼마나 감소할지는 구체적으로 비용 계산 필요)
-        - CloudFront에서 정적 파일을 전달하므로 백엔드의 정적 파일 처리, 네트워크 부하 감소
-- Backend를 어느 서브넷에 둘지는 여전히 고민
-    1. Public EC2에 둘 경우
-        - Backend가 외부 증권사 API을 통해 실시간 시세를 지속적으로 받아와야 하는데, Internet Gateway를 통해 직접 외부와 통신 가능하므로 구조 단순, 추가 비용 없음
-        - Public EC2에 Nginx를 두는 이유
-            - 외부 HTTPS :443 요청 처리 (전송 시 암호화)
-            - `/api` 요청을 내부 Backend 포트로 Reverse Proxy하여 Backend의 `8080` 포트를 직접 외부에 노출하지 않음
-        - 단점
-            - EC2 자체가 Public IP를 가지므로 Private EC2보다 공격 표면이 넓음 → IP/api 경로로 백엔드 호출 가능
-            - 따라서 보안 요구가 커지는 시점에는 Private Backend 구조를 재검토함
-    2. Private EC2에 둘 경우
-        - 장점
-            - Backend EC2 자체에 Public IP를 부여하지 않으므로 인터넷에서 인스턴스로 직접 접근할 수 없으므로 네트워크 격리, 보안 쪽에서는 Public EC2보다 유리
-        - 단점
-            - 사용자 API 요청을 Backend에 전달할 ALB 등 추가 작업 필요
-            - 외부 증권사 API를 호출하기 위해서  NAT Gateway 필요
+<img width="491" height="651" alt="image" src="https://github.com/user-attachments/assets/1606d660-b719-489e-b452-91933e406b7e" />
