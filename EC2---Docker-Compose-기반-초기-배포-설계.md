@@ -185,54 +185,47 @@ V1은 초기 서비스이므로 기능 추가보다 **버그 수정과 설정 �
     - 이미지를 통한 실행:
         - 각 환경 구성이 이미지에 정의되어 있음, 모든 애플리케이션을 동일하게 container image로 container화 가능
 
-#### 2. Docker Engine
+#### 2. 컨테이너 실행 & 관리 도구
 
-> **우리가 할거:**  
-> - 하나의 EC2 내에서 4개 (Frontend, Backend, PostgreSQL, Nginx) 의 container를 실행 & 관리
-> - 다른 하나의 EC2에서도 약 4개의 container 실행 및 관리
+**현재 상황:**
 
-- 사용자 입장:
-    - 컨테이너 관리는 뭘로 하든 상관 없음
-- 서비스 입장:
-    - container만 잘 실행만 돼서 애플리케이션이 돌아가기만 하면 된다
+EC 두 대에서 각각 약 4개의 Container를 실행한다.
+
+- AI EC2: AI 관련 Container 약 4개
+- Web EC2: Frontend, Backend, PostgreSQL, Nginx
+
+**각 입장에서 원하는 거:**
+
+- 사용자 입장: 무관
+- 서비스 입장: 무관 (Container가 실행되기만 하면 됨)
 - 개발자 입장:
-    - 컨테이너 실행, 중단, 로그 확인 정도 필요
-    - 컨테이너 실행은 몇개 없으니까 크게 기술적으로 난이도 차이가 없을 것 같음 (오케스트레이션 X)
-- 팀의 입장:
-    - 지금 다 단일로 띄우니까 컨테이너 하나 죽으면 사용자 입장에서 전체 장애
-        → v1은 장애가 자주 발생할 것으로 예상
-        →  장애 발생 시 빠른 원인 파악이랑 복구가 중요
-        →  컨테이너 재시작이나 로그 확인이 쉬웠으면 (별도의 모니터링 툴 X)
+    
+    컨테이너 관리를 간단하게 하고 싶다
+    
+    - 여러 컨테이너를 실행, 중단
+    - 재시작, 로그 확인
+        
+        (모두 단일로 띄워서 장애 발생 가능성 존재→ 컨테이너에 문제 발생 시 원인 파악을 위해)
+        
 
-→ 즉, 개발자가 편리하게 컨테이너 실행/중단, 재시작, 로그 확인이 편리했으면 좋겠다.
-
-#### 고려한 후보
+**고려한 후보:**
 
 1. **containerd**
-    - 컨테이너 실행이 가능
-    - 낮은 수준의 container runtime 이므로 더 낮은 수준까지 직접 관리해야함 → 우리는 실행/로그확인 같은걸 간단하게 하길 원하는데, runtime도 지정하고 별도의 관리 도구까지 지정해야한다.
-    → **X (컨테이너 재시작이나 로그 확인이 쉽지 않다)**
-    
-2. **Docker engine vs podman**
-    - 둘 다 컨테이너 실행, 로그 확인, 재시작 모두 편리하다 (명령어를 통해 간단하게 가능)
-    
-    - **[구조 차이를 봤을 때]**
-    - **Docker Engine**
-        - 중앙의 `dockerd` daemon이 Container들을 관리 -> dockerd 장애 시 전체 장애로 이어짐
-          ->  기본 설정 시에는 docker demon 종료 시 실행 중인 container 종료, 그치만 live-restore를 사용하면 demon 장애시에도 container계속 실행 가능
-    - **Podman**
-        - daemonless 이므로 도커의 dockerd와 같은 중앙 관리 프로세스에 대한 의존성이 없다.
-    
-    → 당장 application만 보면 하나의 EC2 안에 frontend, backend, database 등 여러 개의 container가 뜨는데, 
-      - 예를 들어, database는 ai 서버로부터 데이터 저장 요청을 받으므로 죽게 되면 그 사이 데이터가 손실될 수 있어 위험하다
-      -> (서버 자원 경으로 인한 장애는 차치하고) docker demon가 죽게 되면 DB 컨테이너도 함께 영향을 받는다
-      -> 이를 막기 위해 docker engine의 live-restore 설정 or 애초에 구조상 demon이 존재하지 않는 podman을 사용하나 demon으로 인한 database의 장애 가능성이 줄어든다.
-
-    - **[여러 컨테이너 관리 해야한다 -> 어떻게 관리할까?]**
-    
-      - docker → docker-compose 사용
-      - podman → thin wrapper만 제공하는 구조, 구현체인 docker-compose, podman-compose 등은 직접 외부 Compose Provider를 호출하여 사용
-   -> 둘 다 여러 컨테이너 관리는 가능하지만, podman의 경우에는 구현체까지 관리해야함 -> 따라서 "docker engine 선택"
+    - 개발자가 원하는 편리한 관리 기능을 바로 제공하지 않고, 직접 개발자가 추가적인 설정이 필요하다
+        
+        → 우리가 원하는 관리 기능을 제공해주지 않음, 직접 설정해야함 → **탈락**
+        
+2. **Podman**
+    - 기본적인 컨테이너 관리는 제공함
+    - 여러 container를 compose 방식으로 관리할 경우에 추가적인 compose provider 필요 → **탈락**
+        
+        (Podman는 자체 구현이 아니라 외부 provider를 호출하는 방식)
+        
+3. **docker engine** 
+    - 기본적인 컨테이너 관리 제공
+    - Docker Compose를 통해 여러 Container를 하나의 설정으로 함께 관리 가능
+        
+        → 우리가 필요한 관리 기능을 가장 단순하게 제공
 
 ### 3. 서버 구성
 
