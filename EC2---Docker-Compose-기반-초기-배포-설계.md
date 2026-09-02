@@ -187,7 +187,7 @@ V1은 기능 추가 구현은 없어도 오류가 많을 것, 재배포가 잦�
 2. **Docker engine vs podman**
     - 둘 다 컨테이너 실행, 로그 확인, 재시작 모두 편리하다 (명령어를 통해 간단하게 가능)
     
-    - **구조 차이를 봤을 때**
+    - **[구조 차이를 봤을 때]**
     - **Docker Engine**
         - 중앙의 `dockerd` daemon이 Container들을 관리 -> dockerd 장애 시 전체 장애로 이어짐
           ->  기본 설정 시에는 docker demon 종료 시 실행 중인 container 종료, 그치만 live-restore를 사용하면 demon 장애시에도 container계속 실행 가능
@@ -199,7 +199,7 @@ V1은 기능 추가 구현은 없어도 오류가 많을 것, 재배포가 잦�
       -> (서버 자원 경으로 인한 장애는 차치하고) docker demon가 죽게 되면 DB 컨테이너도 함께 영향을 받는다
       -> 이를 막기 위해 docker engine의 live-restore 설정 or 애초에 구조상 demon이 존재하지 않는 podman을 사용하나 demon으로 인한 database의 장애 가능성이 줄어든다.
 
-    - **여러 컨테이너 관리 해야한다 -> 어떻게 관리할까?**
+    - **[여러 컨테이너 관리 해야한다 -> 어떻게 관리할까?]**
     
       - docker → docker-compose 사용
       - podman → thin wrapper만 제공하는 구조, 구현체인 docker-compose, podman-compose 등은 직접 외부 Compose Provider를 호출하여 사용
