@@ -206,28 +206,12 @@ EC2(VM)
 
 일일이 설치하고, 버전 맞추고, 모든 코드 파일을 일일이 옮겨야하는 VM에 직접 올리는 방식은 빠른 서비스 출시를 목표로 하는 우리 서비스 특성상 맞지 않다. Docker는 자동으로 버전 관리가 되고, 빠른 배포에 용이하고, 배포 실패 시 롤백도 상대적으로 쉽기에 Cotainer 배포 방식으로 결정하였다. 
 
-물론 운영자 입장에서 더 편리하게 배포를 운영할 수 있는 관리형 컨테이너(ECS Fargate, Cloud Run), PaaS, 서버리스 함수 등등 다양한 방식이 존재하지만, 
+물론 운영자 입장에서 더 편리하게 배포를 운영할 수 있는 관리형 컨테이너, PaaS, 서버리스는 운영 부담을 줄일 수 있지만, 요청 수·실행 시간·CPU·메모리·로드밸런서·로그 등 여러 변동 과금 항목이 발생할 수 있다.
 
-<html><head></head><body>
-방식 | 주요 과금 기준 | 플랫폼 이용료
--- | -- | --
-EC2 + Docker | EC2, EBS, 공인 IPv4, 데이터 전송 | Docker 자체 비용 없음
-ECS Fargate | 컨테이너의 vCPU·메모리·스토리지·실행시간 | 별도 VM 관리비 없이 사용량 과금 Fargate 요금
-Cloud Run | 요청 수, CPU·메모리 사용시간 | 무료 구간 존재. Cloud Build·Artifact Registry·Eventarc는 별도 과금 Cloud Run 요금
-Elastic Beanstalk | EC2, ELB, EBS, S3 등 | Beanstalk 자체 추가 요금 없음 Elastic Beanstalk 요금
-Lambda | 요청 수 + 실행 시간 + 메모리 | 무료 구간 존재. AWS Lambda는 요청·실행시간 기준 Lambda 요금
-EKS/GKE | 컨트롤 플레인, 노드, 로드밸런서, 스토리지 | 관리형 Kubernetes 비용 추가
+V1은 초기 트래픽이 적고 빠른 배포와 비용 예측 가능성을 우선하므로, 구조가 단순하고 비용 상한을 파악하기 쉬운 **EC2 + Docker 방식**을 우선 채택한다.
 
-</body></html>| 방식                | 주요 과금 기준                  | 플랫폼 이용료                                                                                                      |
-| ----------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| EC2 + Docker      | EC2, EBS, 공인 IPv4, 데이터 전송 | Docker 자체 비용 없음                                                                                              |
-| ECS Fargate       | 컨테이너의 vCPU·메모리·스토리지·실행시간  | 별도 VM 관리비 없이 사용량 과금 [[Fargate 요금](https://aws.amazon.com/fargate/pricing/)](https://aws.amazon.com/fargate/pricing/)                                    |
-| Cloud Run         | 요청 수, CPU·메모리 사용시간        | 무료 구간 존재. Cloud Build·Artifact Registry·Eventarc는 별도 과금 [[Cloud Run 요금](https://cloud.google.com/run/pricing)](https://cloud.google.com/run/pricing) |
-| Elastic Beanstalk | EC2, ELB, EBS, S3 등       | Beanstalk 자체 추가 요금 없음 [[Elastic Beanstalk 요금](https://aws.amazon.com/elasticbeanstalk/pricing/)](https://aws.amazon.com/elasticbeanstalk/pricing/)               |
-| Lambda            | 요청 수 + 실행 시간 + 메모리        | 무료 구간 존재. AWS Lambda는 요청·실행시간 기준 [[Lambda 요금](https://aws.amazon.com/lambda/pricing/)](https://aws.amazon.com/lambda/pricing/)                         |
-| EKS/GKE           | 컨트롤 플레인, 노드, 로드밸런서, 스토리지  | 관리형 Kubernetes 비용 추가                                                                                         |
+관리형 컨테이너, PaaS, 서버리스 방식은 향후 트래픽 증가나 자동 확장이 필요한 시점에 재검토한다.
 
-이처럼 타 서비스는 사용량에 따라 과금이 발생할 뿐더러, 과금이 나올 가능성을 최대한 줄이는게 초기 스타트업인 우리 상황에 더 맞다고 판단하여 크게 고려하지 않았다.
 
 ### 3. 서버 구성 - 논의중
 
