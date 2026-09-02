@@ -113,7 +113,7 @@ AI 서버 | Celery + Worker 2개 + LangGraph + LLM Client + pandas/numpy 등 | �
 <li>비용: 영구적 무료 서비스 제공
 <ul>
 <li>현재 A1 무료 할당량은 총 2 OCPU / 12GB RAM</li>
-<li>그러나 현재 무료 VM 추가 생성을 시도했으나 Capacity 부족으로 생성하지 못함
+<li>그러나 현재 무료 VM 추가 생성을 시도했으나 Capacity 부족으로 생성하지 못함 - 한국 리전, 주변 도쿄 리전도
 <ul>
 <li>한 사람당 무료 사용량이 정해져있는게 아니라 한국 리전 안에 compute 물리 자원 풀이 있고 나눠 쓰는 구조<br>
 (**선착순**, Oracle 공식 문서에서도 Capacity 부족 시 <code>Out of host capacity</code>로 인스턴스 생성이 실패할 수 있음을 명시)</li>
@@ -123,7 +123,7 @@ AI 서버 | Celery + Worker 2개 + LangGraph + LLM Client + pandas/numpy 등 | �
 </li>
 </ul>
 <p>→ 애초에 “지금 당장” 구성 불가능</p>
-#### AWS
+<h4>AWS</h4>
 <ul>
 <li>비용: 최대 6개월 간 $200 (일반 신규 계정)</li>
 <li>필요한 사양: 구성 가능</li>
