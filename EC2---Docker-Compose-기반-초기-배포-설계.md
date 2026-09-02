@@ -128,8 +128,7 @@ AI 서버 | Celery + Worker 2개 + LangGraph + LLM Client + pandas/numpy 등 | �
 
 지금 당장 구성 가능한 것: AWS, GCP
 
-AWS, GCP 에서 저 서버 사양을 올릴 때 금액은 각각 우ㅏㄹ, ?? 원으로 예상
-- app 서버는 24시간, ai 서버는 하루 7시간(09:00~16:00)만 실행한다고 가정
+AWS, GCP 에서 app 서버는 24시간, ai 서버는 하루 7시간(09:00~16:00)만 실행한다고 가정했을 때 비용은 다음과 같습니다.
 
 CSP | App 서버 | AI 서버 | 월 Compute 비용
 -- | -- | -- | --
